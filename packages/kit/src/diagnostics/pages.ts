@@ -190,5 +190,10 @@ export const pageDiagnostics = /* #__PURE__ */ defineDiagnostics({
       fix: 'Write `**` instead, such as `/docs/**` instead of `/docs/:path(.*)`, which matches the same paths, including `/docs`. A `**:path` does not match `/docs`. To match one segment, use a named parameter such as `/docs/:path`. If the rule is not in your configuration, a module or a `nitro:config` hook added it.',
       docs: false,
     },
+    NUXT_B4038: {
+      why: (p: { key: string, file: string }) => `\`definePageMeta\` sets \`${p.key}\` to a value that is only known at runtime (reading \`${p.file}\`). Route rules, prerendering and early 404 responses are set up when the app is built, so they cannot take it into account.`,
+      fix: (p: { key: string }) => `Use only quoted strings in \`${p.key}\` and put it after any spread, or set it with the \`pages:extend\` hook.`,
+      docs: false,
+    },
   },
 })
