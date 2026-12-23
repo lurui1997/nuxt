@@ -773,7 +773,7 @@ export async function bundle (nuxt: Nuxt & { _nitro?: Nitro }): Promise<void> {
   }
 
   // after the hook, which receives `nuxt.options.runtimeConfig` itself
-  nitroConfig.runtimeConfig = resolveNitroRuntimeConfig(nitroConfig.runtimeConfig)
+  nitroConfig.runtimeConfig = resolveNitroRuntimeConfig(nitroConfig.runtimeConfig, nitroConfig.experimental?.envExpansion)
 
   // after every source of config, so no hook or `$env` override can re-enable an install that
   // would re-enter the package manager running `prepare` from `postinstall`

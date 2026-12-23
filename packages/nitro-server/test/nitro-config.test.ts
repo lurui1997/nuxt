@@ -842,6 +842,15 @@ describe('nitro config from nuxt options', () => {
     expect(resolveNitroRuntimeConfig(resolved)).toBe(resolved)
   })
 
+  it('passes `nitro.experimental.envExpansion` to the runtime', async () => {
+    await withNitro({ nitro: { experimental: { envExpansion: true } } }, (nitro) => {
+      expect(nitro.options.runtimeConfig.nitro).toMatchObject({ envPrefix: 'NUXT_', envExpansion: true })
+    })
+    await withNitro({}, (nitro) => {
+      expect(nitro.options.runtimeConfig.nitro).not.toHaveProperty('envExpansion')
+    })
+  })
+
   it.each(['NUXT_', 1, true, []])('replaces `runtimeConfig.nitro` set to %j with the default prefix', (nitro) => {
     const runtimeConfig = { appSecret: '', app: { baseURL: '/', buildAssetsDir: '/_nuxt/', cdnURL: '', buildId: 'a' }, public: {}, nitro } as unknown as NitroConfig['runtimeConfig']
     expect(resolveNitroRuntimeConfig(runtimeConfig)).toMatchObject({ nitro: { envPrefix: 'NUXT_' } })

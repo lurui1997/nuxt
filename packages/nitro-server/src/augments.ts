@@ -46,6 +46,10 @@ declare module 'nitro/types' {
   /** The channel `addServerImports()` and `addServerImportsDir()` write to through `nitro:config`. */
   interface NitroConfig {
     imports?: false | ServerImportsOptions
+    experimental?: NitroOptions['experimental'] & {
+      /** Expand `{{VAR}}` in runtime config values from environment variables. */
+      envExpansion?: boolean
+    }
   }
 }
 

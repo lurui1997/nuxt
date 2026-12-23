@@ -3,24 +3,25 @@ import type { NitroConfig } from 'nitro/types'
 import { resolveAppBaseURL } from '@nuxt/kit/internal'
 
 /**
- * The runtime config Nitro receives: `nitro.envPrefix` defaults to `NUXT_`, and a relative
- * `app.baseURL` is resolved against the root. A runtime config that needs neither is returned
- * as it is.
+ * The runtime config Nitro receives: `nitro.envPrefix` defaults to `NUXT_`, `nitro.envExpansion`
+ * defaults to the given option, and a relative `app.baseURL` is resolved against the root. A
+ * runtime config that needs none of these is returned as it is.
  */
-export function resolveNitroRuntimeConfig (runtimeConfig: NitroConfig['runtimeConfig']): NitroConfig['runtimeConfig'] {
+export function resolveNitroRuntimeConfig (runtimeConfig: NitroConfig['runtimeConfig'], envExpansion?: boolean): NitroConfig['runtimeConfig'] {
   const app = runtimeConfig?.app as { baseURL?: unknown } | undefined
   const nitroValue = runtimeConfig?.nitro as unknown
   const nitro = nitroValue && typeof nitroValue === 'object' ? nitroValue as Record<string, unknown> : undefined
   const configuredBaseURL = typeof app?.baseURL === 'string' ? app.baseURL : undefined
   const baseURL = configuredBaseURL === undefined ? undefined : resolveAppBaseURL(configuredBaseURL)
   const relativeBaseURL = baseURL !== configuredBaseURL
-  if (!runtimeConfig || (!relativeBaseURL && nitro && 'envPrefix' in nitro)) {
+  const setsEnvExpansion = envExpansion !== undefined && nitro?.envExpansion === undefined
+  if (!runtimeConfig || (!relativeBaseURL && !setsEnvExpansion && nitro && 'envPrefix' in nitro)) {
     return runtimeConfig
   }
   return {
     ...runtimeConfig,
     app: relativeBaseURL ? { ...app, baseURL } : runtimeConfig.app,
-    nitro: { envPrefix: 'NUXT_', ...nitro },
+    nitro: { envPrefix: 'NUXT_', ...nitro, ...setsEnvExpansion ? { envExpansion } : {} },
   } as NitroConfig['runtimeConfig']
 }
 
